@@ -35,7 +35,9 @@ The canonical repository is `Vaibhavsh0120/Expo-Go-Builds`. Catalog validation a
 
 ## Search discovery
 
-The homepage and `/sdk/52/` through `/sdk/58/` use one shared page and the same design, copy, controls, artwork, and sections. A SDK URL supplies only the dropdown's initial selection; it selects the matching IPA/APK before JavaScript loads and keeps that selection through hydration, catalog refresh, and page reload. The root URL defaults to the latest bundled SDK. Each URL retains its own title, description, canonical URL, and structured data for search. `/sitemap.xml` lists these pages and `robots.txt` points crawlers to it.
+The homepage and `/sdk/52/` through `/sdk/58/` use the same layout and SDK selector. Every SDK URL preselects the matching builds and includes their versions, compatibility, checksums, and release context in the initial HTML. The build details follow the selector after hydration. The homepage defaults to the latest bundled SDK. Each URL has its own title, description, canonical URL, and structured data. `/sitemap.xml` lists the canonical pages and Vercel redirects slashless SDK URLs to them.
+
+`robots.txt` points to the sitemap and permits crawlers, including OAI-SearchBot and PerplexityBot. `/llms.txt` is an optional plain-text index generated from the validated release catalogs for tools that read it. It links to canonical SDK pages, the existing JSON feeds, and installation guidance.
 
 Keep the Google Search Console ownership meta tag in `src/components/SiteHead.astro`. After deployment, submit `https://expo-go-builds.vercel.app/sitemap.xml` in the verified URL-prefix property. Sitemap submission and URL inspection requests help discovery; they do not guarantee indexing or ranking.
 

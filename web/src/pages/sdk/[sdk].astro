@@ -12,8 +12,13 @@ export const getStaticPaths = (() => sdkPages(catalog, androidCatalog).map(page 
 const { page } = Astro.props;
 const { sdk, ios, android } = page;
 const canonical = new URL(page.path, Astro.site);
-const title = `Expo Go SDK ${sdk} Download — iOS IPA & Android APK`;
-const description = `Download Expo Go SDK ${sdk} for iPhone, iPad and Android. ${ios ? `iOS ${ios.minOSVersion}+ unsigned IPA.` : ''} ${android ? `Android ${android.minOSVersion}+ signed APK.` : ''} Includes installation help and release details.`;
+const formats = [ios && 'IPA', android && 'APK'].filter(Boolean).join(' & ');
+const title = `Expo Go SDK ${sdk} ${formats} Download | Expo Go Builds`;
+const compatibility = [
+  ios && `Unsigned iPhone and iPad IPA (${ios.version}, iOS ${ios.minOSVersion}+).`,
+  android && `Expo-signed APK (${android.version}, Android ${android.minOSVersion}+).`,
+].filter(Boolean).join(' ');
+const description = `Download Expo Go SDK ${sdk}. ${compatibility} Includes installation help and checksums.`;
 const structuredData = sdkGraph(canonical, title, description, page);
 ---
 <DownloadPage initialSDK={sdk} title={title} description={description} canonical={canonical} structuredData={structuredData}/>

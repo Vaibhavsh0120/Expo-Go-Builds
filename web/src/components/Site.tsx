@@ -9,9 +9,11 @@ import HeroArtwork from './HeroArtwork';
 import { SOURCE_URL, ANDROID_URL, REPOSITORY_URL, SDK_CHOICES, readCatalog, readAndroidCatalog, liveContainerURL, formatSize } from '@/lib/catalog.mjs';
 import bundledCatalog from '@/data/catalog.json';
 import bundledAndroid from '@/data/android.json';
+import sdkNotes from '@/data/sdk-notes.json';
 
 type Build = ReturnType<typeof readCatalog>[number];
 const initialBuilds = readCatalog(bundledCatalog);
+const releaseNotes: Partial<Record<number, { summary: string; url: string }>> = sdkNotes;
 export default function Site({ initialSDK }: { initialSDK?: number }) {
   const [builds, setBuilds] = useState<Build[]>(initialBuilds);
   const [androidBuilds, setAndroidBuilds] = useState<Build[]>(readAndroidCatalog(bundledAndroid));
@@ -21,6 +23,7 @@ export default function Site({ initialSDK }: { initialSDK?: number }) {
   const [launchNotice, setLaunchNotice] = useState(false);
   const ios = builds.find((build) => build.sdk === selectedSDK);
   const android = androidBuilds.find((build) => build.sdk === selectedSDK);
+  const notes = releaseNotes[selectedSDK];
   const newestSDK = Math.max(...builds.map(build => build.sdk), ...androidBuilds.map(build => build.sdk));
 
   useEffect(() => {
@@ -70,7 +73,7 @@ export default function Site({ initialSDK }: { initialSDK?: number }) {
         <HeroArtwork/>
         <div className="hero-content">
           <h1 id="hero-heading">Download Expo Go</h1>
-          <p className="hero-description">Get the Expo Go app for the SDK your project uses.</p>
+          <p className="hero-description">iPhone IPA and Android APK downloads by SDK.</p>
           <div className="download-controls">
             <Select.Root value={String(selectedSDK)} onValueChange={value => setSelectedSDK(Number(value))}>
               <Select.Trigger className="sdk-select" id="sdk-version" aria-label="SDK version">
@@ -132,7 +135,8 @@ export default function Site({ initialSDK }: { initialSDK?: number }) {
           </ul>
         </div>
         <div className="build-details">
-          <h2>Know your download.</h2>
+          <h2>{`Expo Go SDK ${selectedSDK} build details`}</h2>
+          {notes && <p>{notes.summary} <a href={notes.url}>{`Expo SDK ${selectedSDK} release notes`}</a></p>}
           <dl><div><dt>Expo SDK</dt><dd>{selectedSDK}</dd></div><div><dt>iOS app version</dt><dd>{ios?.version || 'Not published'}</dd></div><div><dt>Android app version</dt><dd>{android?.version || 'Not published'}</dd></div><div><dt>IPA size</dt><dd>{ios ? formatSize(ios.size) : 'Not published'}</dd></div><div><dt>APK size</dt><dd>{android ? formatSize(android.size) : 'Not published'}</dd></div></dl>
           {[ios, android].map((build, index) => build?.sha256 && <details className="checksum" key={index}><summary>{index === 0 ? 'IPA' : 'APK'} file checksum (SHA-256)</summary><p>Compare this checksum with your downloaded file using a checksum utility. Matching values show the file is unchanged.</p><code>{build.sha256}</code></details>)}
           <p className="catalog-state">{catalogState === 'live' ? 'Release list refreshed from GitHub.' : catalogState === 'offline' ? 'Live refresh unavailable. Showing the bundled release list.' : 'Showing the bundled release list.'}</p>
@@ -167,7 +171,7 @@ export default function Site({ initialSDK }: { initialSDK?: number }) {
       <section className="faq page-width" aria-labelledby="faq-heading">
         <div className="faq-intro"><h2 id="faq-heading">Before you install.</h2><p>The details that matter.</p></div>
         <div className="faq-items">
-          <details><summary>Which SDK should I choose?</summary><p>Check the <code>expo</code> dependency in your project’s <code>package.json</code>. If it starts with <code>~55.</code> or <code>^55.</code>, choose SDK 55. Your Expo Go build must match your project’s SDK.</p></details>
+          <details><summary>Which Expo Go version matches my project?</summary><p>Check the <code>expo</code> dependency in your project’s <code>package.json</code>. If it starts with <code>~55.</code> or <code>^55.</code>, choose SDK 55. If Expo Go reports a version mismatch, choose the build that matches your project’s SDK or <a href="https://docs.expo.dev/troubleshooting/expo-go-version-mismatch/">follow Expo’s version mismatch guide</a>.</p></details>
           <details><summary>How do I install on Android or iOS?</summary><p>On Android, open the APK and allow installation from your browser or file manager when asked. On iOS, the IPA needs your configured LiveContainer installation or a compatible signing tool. Check the minimum OS for your selected SDK.</p></details>
           <details><summary>Can I keep multiple SDKs installed?</summary><p>Each SDK has its own entry in the source, but all builds use Expo Go’s bundle identifier. Use LiveContainer’s install or duplicate controls if you need to keep multiple SDKs. A conventional installation may replace the existing app.</p></details>
           <details><summary>Where do these downloads come from?</summary><p>This is an independent community website. We compile unsigned iOS IPAs from <a href="https://github.com/expo/expo">Expo’s open source code</a>. Android APKs are original Expo-signed downloads, mirrored without modification after signature and checksum verification. Expo Go is developed by Expo: <a href="https://expo.dev/go">visit the official website</a>.</p></details>
